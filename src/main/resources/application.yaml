@@ -92,7 +92,7 @@ idam:
 
 liberataUser:
   username: ${LIBERATA_USERNAME:ccpay-liberata-user-id}
-  password: ${LIBERATA_USER_PASSWORD:ccpay-liberata-user-password}
+  password: ${LIBERATA_USER_PASSWORD:}
 
 refunds:
   serviceAccount:
