@@ -205,9 +205,11 @@ payment-api:
           - name: spring-mail-password
             alias: spring.mail.password
           - name: liberata-api-realtime-user
-            alias: liberata.api.realtime.account.username
+            alias: LIBERATA_API_REALTIME_ACCOUNT_USERNAME
           - name: liberata-api-realtime-password
-            alias: liberata.api.realtime.account.password
+            alias: LIBERATA_API_REALTIME_ACCOUNT_USERNAME
+          - name: pba-iac-missing-surname-email-to
+            alias: pba.iac.missing.surname.email.to
 
 ccpay-notifications-service:
   enabled: true
