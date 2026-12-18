@@ -290,12 +290,17 @@ public class RefundsApproverJourneyFunctionalTest {
 
     @Test
     public void nagative_create_refund_without_service_role() {
+        String ccdCaseNumber = "11111234" + RandomUtils.secure().randomInt(CCD_EIGHT_DIGIT_LOWER, CCD_EIGHT_DIGIT_UPPER);
         final String accountNumber = testConfigProperties.existingAccountNumber;
         final CreditAccountPaymentRequest accountPaymentRequest = RefundsFixture
-            .pbaPaymentRequestForProbate(
-                "90.00",
+            .pbaPaymentRequest(
                 "DIVORCE",
-                accountNumber
+                "ABA1",
+                accountNumber,
+                ccdCaseNumber,
+                "550",
+                "FEE0002",
+                "5"
             );
         accountPaymentRequest.setAccountNumber(accountNumber);
         PaymentDto paymentDto = paymentTestService.postPbaPayment(
@@ -315,11 +320,10 @@ public class RefundsApproverJourneyFunctionalTest {
                 .statusCode(OK.value()).extract().as(PaymentDto.class);
 
         assertThat(paymentsResponse.getAccountNumber()).isEqualTo(accountNumber);
-        assertThat(paymentsResponse.getAmount()).isEqualTo(new BigDecimal("90.00"));
+        assertThat(paymentsResponse.getAmount()).isEqualTo(new BigDecimal("550.00"));
         assertThat(paymentsResponse.getCcdCaseNumber()).isEqualTo(accountPaymentRequest.getCcdCaseNumber());
 
         // Update Payments for CCDCaseNumber by certain days
-        String ccdCaseNumber = accountPaymentRequest.getCcdCaseNumber();
         paymentTestService.updateThePaymentDateByCcdCaseNumberForCertainHours(USER_TOKEN_ACCOUNT_WITH_SOLICITORS_ROLE,
                                                                               SERVICE_TOKEN_CMC,
                                                                               ccdCaseNumber,
@@ -655,7 +659,7 @@ public class RefundsApproverJourneyFunctionalTest {
         final CreditAccountPaymentRequest accountPaymentRequest1 = RefundsFixture
             .pbaPaymentRequest(
                 "DIVORCE",
-                "ABA5",
+                "ABA1",
                 accountNumber,
                 ccdCaseNumber,
                 "550",
@@ -705,7 +709,7 @@ public class RefundsApproverJourneyFunctionalTest {
         final CreditAccountPaymentRequest accountPaymentRequest2 = RefundsFixture
             .pbaPaymentRequest(
                 "DIVORCE",
-                "ABA5",
+                "ABA1",
                 accountNumber,
                 ccdCaseNumber,
                 "43",
@@ -2070,12 +2074,12 @@ public class RefundsApproverJourneyFunctionalTest {
         assertThat("aCaseReference").isEqualTo(refundLiberata.getPayment().getCaseReference());
         assertThat("CUST101").isEqualTo(refundLiberata.getPayment().getCustomerReference());
         assertThat("PBAFUNC12345").isEqualTo(refundLiberata.getPayment().getPbaNumber());
-        assertThat("FEE0001").isEqualTo(refundLiberata.getFees().get(0).getCode());
-        assertThat("4481102133").isEqualTo(refundLiberata.getFees().get(0).getNaturalAccountCode());
-        assertThat("1").isEqualTo(refundLiberata.getFees().get(0).getVersion());
-        assertThat("civil").isEqualTo(refundLiberata.getFees().get(0).getJurisdiction1());
-        assertThat("county court").isEqualTo(refundLiberata.getFees().get(0).getJurisdiction2());
-        assertThat("GOV - Paper fees - Money claim >£200,000").isEqualTo(refundLiberata.getFees().get(0).getMemoLine());
+        assertThat("FEE0219").isEqualTo(refundLiberata.getFees().get(0).getCode());
+        assertThat("4481102158").isEqualTo(refundLiberata.getFees().get(0).getNaturalAccountCode());
+        assertThat("6").isEqualTo(refundLiberata.getFees().get(0).getVersion());
+        assertThat("family").isEqualTo(refundLiberata.getFees().get(0).getJurisdiction1());
+        assertThat("probate registry").isEqualTo(refundLiberata.getFees().get(0).getJurisdiction2());
+        assertThat("RECEIPT OF FEES - Family issue probate").isEqualTo(refundLiberata.getFees().get(0).getMemoLine());
         assertThat(new BigDecimal("90.00")).isEqualTo(refundLiberata.getFees().get(0).getCredit());
         assertThat(new BigDecimal("10.00")).isEqualTo(refundLiberata.getPayment().getAvailableFunds());
     }
@@ -2133,6 +2137,7 @@ public class RefundsApproverJourneyFunctionalTest {
         final CreditAccountPaymentRequest accountPaymentRequest = RefundsFixture
             .pbaPaymentRequestForProbate2Fees(
                 "100.00",
+                "50.00",
                 "PROBATE",
                 accountNumber
             );
@@ -2154,7 +2159,7 @@ public class RefundsApproverJourneyFunctionalTest {
                 .statusCode(OK.value()).extract().as(PaymentDto.class);
 
         assertThat(paymentsResponse.getAccountNumber()).isEqualTo(accountNumber);
-        assertThat(paymentsResponse.getAmount()).isEqualTo(new BigDecimal("100.00"));
+        assertThat(paymentsResponse.getAmount()).isEqualTo(new BigDecimal("150.00"));
         assertThat(paymentsResponse.getCcdCaseNumber()).isEqualTo(accountPaymentRequest.getCcdCaseNumber());
 
         // Update Payments for CCDCaseNumber by certain days
@@ -2281,14 +2286,14 @@ public class RefundsApproverJourneyFunctionalTest {
         assertThat("aCaseReference").isEqualTo(refundLiberata.getPayment().getCaseReference());
         assertThat("CUST101").isEqualTo(refundLiberata.getPayment().getCustomerReference());
         assertThat("PBAFUNC12345").isEqualTo(refundLiberata.getPayment().getPbaNumber());
-        assertThat("FEE0001").isEqualTo(refundLiberata.getFees().get(0).getCode());
-        assertThat("4481102133").isEqualTo(refundLiberata.getFees().get(0).getNaturalAccountCode());
-        assertThat("1").isEqualTo(refundLiberata.getFees().get(0).getVersion());
-        assertThat("civil").isEqualTo(refundLiberata.getFees().get(0).getJurisdiction1());
-        assertThat("county court").isEqualTo(refundLiberata.getFees().get(0).getJurisdiction2());
-        assertThat("GOV - Paper fees - Money claim >£200,000").isEqualTo(refundLiberata.getFees().get(0).getMemoLine());
+        assertThat("FEE0219").isEqualTo(refundLiberata.getFees().get(0).getCode());
+        assertThat("4481102158").isEqualTo(refundLiberata.getFees().get(0).getNaturalAccountCode());
+        assertThat("6").isEqualTo(refundLiberata.getFees().get(0).getVersion());
+        assertThat("family").isEqualTo(refundLiberata.getFees().get(0).getJurisdiction1());
+        assertThat("probate registry").isEqualTo(refundLiberata.getFees().get(0).getJurisdiction2());
+        assertThat("RECEIPT OF FEES - Family issue probate").isEqualTo(refundLiberata.getFees().get(0).getMemoLine());
         assertThat(new BigDecimal("90.00")).isEqualTo(refundLiberata.getFees().get(0).getCredit());
-        assertThat(new BigDecimal("10.00")).isEqualTo(refundLiberata.getPayment().getAvailableFunds());
+        assertThat(new BigDecimal("60.00")).isEqualTo(refundLiberata.getPayment().getAvailableFunds());
     }
 
     @Test
@@ -2343,12 +2348,12 @@ public class RefundsApproverJourneyFunctionalTest {
         assertThat("aCaseReference").isEqualTo(refundLiberata.getPayment().getCaseReference());
         assertThat("CUST101").isEqualTo(refundLiberata.getPayment().getCustomerReference());
         assertThat("PBAFUNC12345").isEqualTo(refundLiberata.getPayment().getPbaNumber());
-        assertThat("FEE0001").isEqualTo(refundLiberata.getFees().get(0).getCode());
-        assertThat("4481102133").isEqualTo(refundLiberata.getFees().get(0).getNaturalAccountCode());
-        assertThat("1").isEqualTo(refundLiberata.getFees().get(0).getVersion());
-        assertThat("civil").isEqualTo(refundLiberata.getFees().get(0).getJurisdiction1());
-        assertThat("county court").isEqualTo(refundLiberata.getFees().get(0).getJurisdiction2());
-        assertThat("GOV - Paper fees - Money claim >£200,000").isEqualTo(refundLiberata.getFees().get(0).getMemoLine());
+        assertThat("FEE0219").isEqualTo(refundLiberata.getFees().get(0).getCode());
+        assertThat("4481102158").isEqualTo(refundLiberata.getFees().get(0).getNaturalAccountCode());
+        assertThat("6").isEqualTo(refundLiberata.getFees().get(0).getVersion());
+        assertThat("family").isEqualTo(refundLiberata.getFees().get(0).getJurisdiction1());
+        assertThat("probate registry").isEqualTo(refundLiberata.getFees().get(0).getJurisdiction2());
+        assertThat("RECEIPT OF FEES - Family issue probate").isEqualTo(refundLiberata.getFees().get(0).getMemoLine());
         assertThat(new BigDecimal("90.00")).isEqualTo(refundLiberata.getFees().get(0).getCredit());
         assertThat(new BigDecimal("10.00")).isEqualTo(refundLiberata.getPayment().getAvailableFunds());
     }
