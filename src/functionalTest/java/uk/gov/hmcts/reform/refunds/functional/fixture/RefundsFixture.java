@@ -41,8 +41,8 @@ public final class RefundsFixture {
             .fees(Lists.newArrayList(
                 FeeDto.feeDtoWith()
                     .calculatedAmount(new BigDecimal(amountString))
-                    .code("FEE0001")
-                    .version("1")
+                    .code("FEE0219")
+                    .version("6")
                     .build())
             )
             .build();
@@ -53,24 +53,24 @@ public final class RefundsFixture {
                                                                           final String pbaAccountNumber,
                                                                           final String ccdCaseNumber) {
         return CreditAccountPaymentRequest.createCreditAccountPaymentRequestDtoWith()
-                .amount(new BigDecimal(amountString))
-                .description("New passport application")
-                .ccdCaseNumber(ccdCaseNumber)
-                .caseReference("aCaseReference")
-                .service(service)
-                .currency(CurrencyCode.GBP)
-                .siteId("ABA6")
-                .customerReference("CUST101")
-                .organisationName("ORG101")
-                .accountNumber(pbaAccountNumber)
-                .fees(Lists.newArrayList(
-                        FeeDto.feeDtoWith()
-                                .calculatedAmount(new BigDecimal(amountString))
-                                .code("FEE0001")
-                                .version("1")
-                                .build())
-                )
-                .build();
+            .amount(new BigDecimal(amountString))
+            .description("New passport application")
+            .ccdCaseNumber(ccdCaseNumber)
+            .caseReference("aCaseReference")
+            .service(service)
+            .currency(CurrencyCode.GBP)
+            .siteId("ABA6")
+            .customerReference("CUST101")
+            .organisationName("ORG101")
+            .accountNumber(pbaAccountNumber)
+            .fees(Lists.newArrayList(
+                FeeDto.feeDtoWith()
+                    .calculatedAmount(new BigDecimal(amountString))
+                    .code("FEE0219")
+                    .version("6")
+                    .build())
+            )
+            .build();
     }
 
     public static CreditAccountPaymentRequest pbaPaymentRequest(final String service,
@@ -114,22 +114,22 @@ public final class RefundsFixture {
                     .apportionAmount(BigDecimal.valueOf(0))
                     .calculatedAmount(new BigDecimal(feeAmount))
                     .refundAmount(new BigDecimal(feeAmount))
-                    .code("FEE0001")
+                    .code("FEE0219")
                     .id(paymentId)
-                    .version("1")
+                    .version("6")
                     .updatedVolume(1)
                     .refundAmount(new BigDecimal("90.00"))
                     .build())
             )
             .contactDetails(ContactDetails.contactDetailsWith()
-                                                           .addressLine("High Street 112")
-                                                           .country("UK")
-                                                           .county("Londonshire")
-                                                           .city("London")
-                                                           .postalCode("P1 1PO")
-                                                           .email("test@HMCTS.NET")
-                                                           .notificationType("EMAIL")
-                                                           .build())
+                                .addressLine("High Street 112")
+                                .country("UK")
+                                .county("Londonshire")
+                                .city("London")
+                                .postalCode("P1 1PO")
+                                .email("test@HMCTS.NET")
+                                .notificationType("EMAIL")
+                                .build())
             .build();
 
     }
@@ -155,14 +155,14 @@ public final class RefundsFixture {
                     .build())
             )
             .contactDetails(ContactDetails.contactDetailsWith()
-                .addressLine("High Street 112")
-                .country("UK")
-                .county("Londonshire")
-                .city("London")
-                .postalCode("P1 1PO")
-                .email("test@HMCTS.NET")
-                .notificationType("EMAIL")
-                .build())
+                                .addressLine("High Street 112")
+                                .country("UK")
+                                .county("Londonshire")
+                                .city("London")
+                                .postalCode("P1 1PO")
+                                .email("test@HMCTS.NET")
+                                .notificationType("EMAIL")
+                                .build())
             .build();
 
     }
@@ -201,8 +201,8 @@ public final class RefundsFixture {
     }
 
     public static PaymentRefundRequest refundRequestWithLetter(final String refundReason,
-                                                     final String paymentReference, final String refundAmount,
-                                                     final String feeAmount, final int paymentId) {
+                                                               final String paymentReference, final String refundAmount,
+                                                               final String feeAmount, final int paymentId) {
         return PaymentRefundRequest
             .refundRequestWith().paymentReference(paymentReference)
             .refundReason(refundReason)
@@ -213,9 +213,9 @@ public final class RefundsFixture {
                     .apportionAmount(BigDecimal.valueOf(0))
                     .calculatedAmount(new BigDecimal(feeAmount))
                     .refundAmount(new BigDecimal(feeAmount))
-                    .code("FEE0001")
+                    .code("FEE0219")
                     .id(paymentId)
-                    .version("1")
+                    .version("6")
                     .updatedVolume(1)
                     .refundAmount(new BigDecimal("90"))
                     .build())
@@ -246,9 +246,9 @@ public final class RefundsFixture {
                     .apportionAmount(BigDecimal.valueOf(0))
                     .calculatedAmount(new BigDecimal(feeAmount))
                     .refundAmount(new BigDecimal(feeAmount))
-                    .code("FEE0001")
+                    .code("FEE0219")
                     .id(paymentId1)
-                    .version("1")
+                    .version("6")
                     .updatedVolume(1)
                     .refundAmount(new BigDecimal("45"))
                     .build(),
@@ -256,9 +256,9 @@ public final class RefundsFixture {
                     .apportionAmount(BigDecimal.valueOf(0))
                     .calculatedAmount(new BigDecimal(feeAmount))
                     .refundAmount(new BigDecimal(feeAmount))
-                    .code("FEE0001")
+                    .code("FEE0219")
                     .id(paymentId2)
-                    .version("1")
+                    .version("6")
                     .updatedVolume(1)
                     .refundAmount(new BigDecimal("45"))
                     .build())
@@ -283,8 +283,8 @@ public final class RefundsFixture {
             .refundFees(Arrays.asList(
                 RefundFeeDto.refundFeeRequestWith()
                     .feeId(1)
-                    .code("FEE0001")
-                    .version("1")
+                    .code("FEE0219")
+                    .version("6")
                     .volume(1)
                     .refundAmount(new BigDecimal("10.00"))
                     .build()))
@@ -333,8 +333,8 @@ public final class RefundsFixture {
             .build();
     }
 
-    public static CreditAccountPaymentRequest pbaPaymentRequestForProbate2Fees(final String amountString,
-                                                                          final String service, final String pbaAccountNumber) {
+    public static CreditAccountPaymentRequest pbaPaymentRequestForProbate2Fees(final String fee1Amount, final String fee2Amount,
+                                                                               final String service, final String pbaAccountNumber) {
         Random rand = new Random();
         String ccdCaseNumber = String.format((Locale)null, //don't want any thousand separators
                                              "%04d22%04d%04d%02d",
@@ -343,7 +343,7 @@ public final class RefundsFixture {
                                              rand.nextInt(10000),
                                              rand.nextInt(99));
         return CreditAccountPaymentRequest.createCreditAccountPaymentRequestDtoWith()
-            .amount(new BigDecimal(amountString))
+            .amount(new BigDecimal(fee1Amount).add(new BigDecimal(fee2Amount)))
             .description("New passport application")
             .ccdCaseNumber(ccdCaseNumber)
             .caseReference("aCaseReference")
@@ -355,14 +355,14 @@ public final class RefundsFixture {
             .accountNumber(pbaAccountNumber)
             .fees(Lists.newArrayList(
                 FeeDto.feeDtoWith()
-                    .calculatedAmount(new BigDecimal(amountString))
-                    .code("FEE0001")
-                    .version("1")
+                    .calculatedAmount(new BigDecimal(fee1Amount))
+                    .code("FEE0219")
+                    .version("6")
                     .build(),
                 FeeDto.feeDtoWith()
-                    .calculatedAmount(new BigDecimal(amountString))
-                    .code("FEE0001")
-                    .version("1")
+                    .calculatedAmount(new BigDecimal(fee2Amount))
+                    .code("FEE0226")
+                    .version("3")
                     .build())
             )
             .build();

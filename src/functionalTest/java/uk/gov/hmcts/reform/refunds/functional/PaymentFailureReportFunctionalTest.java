@@ -137,7 +137,7 @@ public class PaymentFailureReportFunctionalTest {
         final String accountNumber = testConfigProperties.existingAccountNumber;
         final CreditAccountPaymentRequest accountPaymentRequest = RefundsFixture
             .pbaPaymentRequestForProbate(
-                "90.00",
+                "300.00",
                 "PROBATE",
                 accountNumber
             );
@@ -159,7 +159,7 @@ public class PaymentFailureReportFunctionalTest {
                 .statusCode(OK.value()).extract().as(PaymentDto.class);
 
         assertThat(paymentsResponse.getAccountNumber()).isEqualTo(accountNumber);
-        assertThat(paymentsResponse.getAmount()).isEqualTo(new BigDecimal("90.00"));
+        assertThat(paymentsResponse.getAmount()).isEqualTo(new BigDecimal("300.00"));
         assertThat(paymentsResponse.getCcdCaseNumber()).isEqualTo(accountPaymentRequest.getCcdCaseNumber());
 
         // Update Payments for CCDCaseNumber by certain days
@@ -182,7 +182,7 @@ public class PaymentFailureReportFunctionalTest {
         int feeId = getPaymentsResponse.getFees().get(0).getId();
 
         final PaymentRefundRequest paymentRefundRequest
-            = RefundsFixture.refundRequest("RR001", paymentReference,"90","550", feeId);
+            = RefundsFixture.refundRequest("RR001", paymentReference,"90","300", feeId);
         Response refundResponse = paymentTestService.postInitiateRefund(
             USER_TOKEN_PAYMENTS_REFUND_REQUESTOR_ROLE,
             SERVICE_TOKEN_PAY_BUBBLE_PAYMENT,
