@@ -415,7 +415,7 @@ public class RefundsApproverJourneyFunctionalTest {
     }
 
     @Test
-    public void positive_get_refund_with_ccdcasenumber_for_an_approver_without_probate_service() {
+    public void positive_get_refund_with_ccdcasenumber_and_status_history_for_an_approver_without_probate_service() {
 
         final String accountNumber = testConfigProperties.existingAccountNumber;
         String ccdCaseNumber = generateCcdCaseNumber();
@@ -583,6 +583,108 @@ public class RefundsApproverJourneyFunctionalTest {
         assertThat(refundListResponse.getStatusCode()).isEqualTo(HttpStatus.OK.value());
         RefundListDtoResponse refundListDtoResponse = refundListResponse.getBody().as(RefundListDtoResponse.class);
         assertEquals(refundListDtoResponse.getRefundList().size(), 3);
+
+        //verify the refund status history
+        Response refundStatusHistoryListResponse =
+            paymentTestService.getStatusHistory(USER_TOKEN_PAYMENTS_REFUND_APPROVER_ROLE_WITHOUT_SERVICE,
+                                                SERVICE_TOKEN_PAY_BUBBLE_PAYMENT, refundReference
+            );
+        assertThat(refundStatusHistoryListResponse.getStatusCode()).isEqualTo(HttpStatus.OK.value());
+        List<Map<String, String>> oldRefundStatusHistoryList =
+            refundStatusHistoryListResponse.getBody().jsonPath().getList("status_history_dto_list");
+        assertEquals(1, oldRefundStatusHistoryList.size());
+
+        assertEquals("Sent for approval", oldRefundStatusHistoryList.get(0).get("status").trim());
+        assertEquals("Refund initiated and sent to team leader", oldRefundStatusHistoryList.get(0).get("notes").trim());
+    }
+
+    @Test
+    public void positive_get_refund_with_ccdcasenumber_and_status_history_for_a_requester_without_probate_service() {
+
+        final String accountNumber = testConfigProperties.existingAccountNumber;
+        String ccdCaseNumber = generateCcdCaseNumber();
+        // Create Payment
+        final CreditAccountPaymentRequest accountPaymentRequest = RefundsFixture
+            .pbaPaymentRequestForProbate(
+                "90.00",
+                "PROBATE",
+                accountNumber,
+                ccdCaseNumber
+            );
+        accountPaymentRequest.setAccountNumber(accountNumber);
+        PaymentDto paymentDto = paymentTestService.postPbaPayment(
+                USER_TOKEN_ACCOUNT_WITH_SOLICITORS_ROLE,
+                SERVICE_TOKEN_CMC,
+                testConfigProperties.basePaymentsUrl,
+                accountPaymentRequest
+            ).then()
+            .statusCode(CREATED.value()).body("status", equalTo("Success")).extract().as(PaymentDto.class);
+
+        // Get pba payment by reference
+        PaymentDto paymentsResponse =
+            paymentTestService.getPbaPayment(USER_TOKEN_PAYMENTS_REFUND_APPROVER_AND_PAYMENTS_ROLE,
+                                             SERVICE_TOKEN_PAY_BUBBLE_PAYMENT, paymentDto.getReference(),
+                                             testConfigProperties.basePaymentsUrl
+                ).then()
+                .statusCode(OK.value()).extract().as(PaymentDto.class);
+
+        assertThat(paymentsResponse.getAccountNumber()).isEqualTo(accountNumber);
+        assertThat(paymentsResponse.getAmount()).isEqualTo(new BigDecimal("90.00"));
+        assertThat(paymentsResponse.getCcdCaseNumber()).isEqualTo(accountPaymentRequest.getCcdCaseNumber());
+        final String paymentReference = paymentsResponse.getReference();
+        paymentReferences.add(paymentReference);
+        // Update Payments for CCDCaseNumber by certain days
+        paymentTestService.updateThePaymentDateByCcdCaseNumberForCertainHours(USER_TOKEN_ACCOUNT_WITH_SOLICITORS_ROLE,
+                                                                              SERVICE_TOKEN_CMC,
+                                                                              ccdCaseNumber,
+                                                                              "5",
+                                                                              testConfigProperties.basePaymentsUrl
+        );
+
+        PaymentDto getPaymentsResponse =
+            paymentTestService.getPayments(USER_TOKEN_PAYMENTS_REFUND_APPROVER_AND_PAYMENTS_ROLE,
+                                           SERVICE_TOKEN_PAY_BUBBLE_PAYMENT, paymentDto.getReference(),
+                                           testConfigProperties.basePaymentsUrl
+                ).then()
+                .statusCode(OK.value()).extract().as(PaymentDto.class);
+
+        int feeId = getPaymentsResponse.getFees().get(0).getId();
+        // Create Refund
+        final PaymentRefundRequest paymentRefundRequest
+            = RefundsFixture.refundRequest("RR001", paymentReference, "90.00", "550", feeId);
+        Response refundResponse = paymentTestService.postInitiateRefund(
+            USER_TOKEN_PAYMENTS_REFUND_REQUESTOR_ROLE,
+            SERVICE_TOKEN_PAY_BUBBLE_PAYMENT,
+            paymentRefundRequest,
+            testConfigProperties.basePaymentsUrl
+        );
+        assertThat(refundResponse.getStatusCode()).isEqualTo(HttpStatus.CREATED.value());
+        final RefundResponse refundResponseFromPost = refundResponse.getBody().as(RefundResponse.class);
+        final String refundReference = refundResponseFromPost.getRefundReference();
+        refundReferences.add(refundReference);
+        assertThat(REFUNDS_REGEX_PATTERN.matcher(refundReference).matches()).isEqualTo(true);
+
+        // Fetch refunds based on CCD Case Number
+        final Response refundListResponse =
+            paymentTestService.getRefundList(USER_TOKEN_PAYMENTS_REFUND_REQUESTOR_ROLE_WITHOUT_SERVICE,
+                                             SERVICE_TOKEN_PAY_BUBBLE_PAYMENT, ccdCaseNumber,
+                                             testConfigProperties.baseTestUrl);
+        assertThat(refundListResponse.getStatusCode()).isEqualTo(HttpStatus.OK.value());
+        RefundListDtoResponse refundListDtoResponse = refundListResponse.getBody().as(RefundListDtoResponse.class);
+        assertEquals(refundListDtoResponse.getRefundList().size(), 1);
+
+        //verify the refund status history
+        Response refundStatusHistoryListResponse =
+            paymentTestService.getStatusHistory(USER_TOKEN_PAYMENTS_REFUND_REQUESTOR_ROLE_WITHOUT_SERVICE,
+                                                SERVICE_TOKEN_PAY_BUBBLE_PAYMENT, refundReference
+            );
+        assertThat(refundStatusHistoryListResponse.getStatusCode()).isEqualTo(HttpStatus.OK.value());
+        List<Map<String, String>> oldRefundStatusHistoryList =
+            refundStatusHistoryListResponse.getBody().jsonPath().getList("status_history_dto_list");
+        assertEquals(1, oldRefundStatusHistoryList.size());
+
+        assertEquals("Sent for approval", oldRefundStatusHistoryList.get(0).get("status").trim());
+        assertEquals("Refund initiated and sent to team leader", oldRefundStatusHistoryList.get(0).get("notes").trim());
     }
 
     @Test
@@ -2359,7 +2461,7 @@ public class RefundsApproverJourneyFunctionalTest {
     }
 
     @Test
-    public void positive_get_refund_list_for_only_payment_role() {
+    public void positive_get_refund_list_and_status_history_for_only_payment_role() {
 
         final String accountNumber = testConfigProperties.existingAccountNumber;
         final String ccdCaseNumber = "11111234" + RandomUtils.secure().randomInt(CCD_EIGHT_DIGIT_LOWER, CCD_EIGHT_DIGIT_UPPER);
@@ -2425,17 +2527,58 @@ public class RefundsApproverJourneyFunctionalTest {
         refundReferences.add(refundReference);
         assertThat(REFUNDS_REGEX_PATTERN.matcher(refundReference).matches()).isEqualTo(true);
 
+        // Approve Refund
+        Response responseReviewRefund = paymentTestService.patchReviewRefund(
+            USER_TOKEN_PAYMENTS_REFUND_APPROVER_AND_PAYMENTS_ROLE,
+            SERVICE_TOKEN_PAY_BUBBLE_PAYMENT,
+            refundReference,
+            ReviewerAction.APPROVE.name(),
+            RefundReviewRequest.buildRefundReviewRequest().code("RE001").reason("Wrong Data").build()
+        );
+        assertThat(responseReviewRefund.getStatusCode()).isEqualTo(CREATED.value());
+        assertThat(responseReviewRefund.getBody().asString()).isEqualTo("Refund approved");
+
+        // Accept refund
+        Response updateRefundStatusResponse1 = paymentTestService.updateRefundStatus(
+            USER_TOKEN_PAYMENTS_REFUND_REQUESTOR_ROLE,
+            SERVICE_TOKEN_PAY_BUBBLE_PAYMENT,
+            refundReference,
+            RefundStatusUpdateRequest.RefundRequestWith().reason(RefundsUtil.REFUND_WHEN_CONTACTED_REJECT_REASON)
+                .status(uk.gov.hmcts.reform.refunds.dtos.requests.RefundStatus.ACCEPTED).build()
+        );
+        assertThat(updateRefundStatusResponse1.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT.value());
+
         // Fetch refunds based on CCD Case Number
         final Response refundListResponse =
             paymentTestService.getRefundList(USER_TOKEN_WITH_SEARCH_SCOPE_PAYMENTS_ROLE,
                                              SERVICE_TOKEN_PAY_BUBBLE_PAYMENT, ccdCaseNumber,
-            testConfigProperties.baseTestUrl);
+                                             testConfigProperties.baseTestUrl);
         assertThat(refundListResponse.getStatusCode()).isEqualTo(HttpStatus.OK.value());
         RefundListDtoResponse refundListDtoResponse = refundListResponse.getBody().as(RefundListDtoResponse.class);
-        assertThat(refundListDtoResponse.getRefundList().get(0).getRefundStatus().getName())
-            .isEqualTo("Sent for approval");
-        assertThat(refundListDtoResponse.getRefundList().get(0).getRefundStatus().getDescription())
-            .isEqualTo("Refund request submitted");
+
+        assertThat(refundListDtoResponse.getRefundList().getFirst().getRefundStatus().getName())
+            .isEqualTo("Accepted");
+        assertThat(refundListDtoResponse.getRefundList().getFirst().getRefundStatus().getDescription())
+            .isEqualTo("Refund request accepted");
+
+        //verify the refund status history
+        Response refundStatusHistoryListResponse =
+            paymentTestService.getStatusHistory(USER_TOKEN_WITH_SEARCH_SCOPE_PAYMENTS_ROLE,
+                                                SERVICE_TOKEN_PAY_BUBBLE_PAYMENT, refundReference
+            );
+        assertThat(refundStatusHistoryListResponse.getStatusCode()).isEqualTo(HttpStatus.OK.value());
+        List<Map<String, String>> oldRefundStatusHistoryList =
+            refundStatusHistoryListResponse.getBody().jsonPath().getList("status_history_dto_list");
+        assertEquals(3, oldRefundStatusHistoryList.size());
+
+        assertEquals("Accepted", oldRefundStatusHistoryList.get(0).get("status").trim());
+        assertEquals("Sent to Middle Office for Processing", oldRefundStatusHistoryList.get(0).get("notes").trim());
+
+        assertEquals("Approved", oldRefundStatusHistoryList.get(1).get("status").trim());
+        assertEquals("Sent to middle office", oldRefundStatusHistoryList.get(1).get("notes").trim());
+
+        assertEquals("Sent for approval", oldRefundStatusHistoryList.get(2).get("status").trim());
+        assertEquals("Refund initiated and sent to team leader", oldRefundStatusHistoryList.get(2).get("notes").trim());
     }
 
     @Test
