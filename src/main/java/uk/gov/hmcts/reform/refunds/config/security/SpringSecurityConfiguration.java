@@ -137,6 +137,8 @@ public class SpringSecurityConfiguration {
                 .requestMatchers(HttpMethod.GET, "/refund/refunds-report").permitAll()
                 .requestMatchers(HttpMethod.GET, "/refund/payment-failure-report").permitAll()
                 .requestMatchers(HttpMethod.GET, "/refund").hasAnyAuthority(AUTHORISED_REFUNDS_APPROVER_ROLE,AUTHORISED_REFUNDS_ROLE,PAYMENTS_ROLE)
+                .requestMatchers(HttpMethod.GET, "/refund/*/status-history")
+                    .hasAnyAuthority(AUTHORISED_REFUNDS_APPROVER_ROLE,AUTHORISED_REFUNDS_ROLE,PAYMENTS_ROLE)
                 .requestMatchers(HttpMethod.GET, "/refund/**").hasAnyAuthority(AUTHORISED_REFUNDS_APPROVER_ROLE,AUTHORISED_REFUNDS_ROLE)
                 .requestMatchers(HttpMethod.PATCH, "/refund/*/action/*").hasAuthority(AUTHORISED_REFUNDS_APPROVER_ROLE)
                 .requestMatchers(HttpMethod.PATCH, "/payment/**").permitAll()
